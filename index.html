@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e4f5c">
+<title>PuntoCam</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="tema.css">
+</head>
+<body data-tema="claro">
+<div id="app">
+  <header class="barra">
+    <div class="marca"><span class="punto"></span>PuntoCam <small id="ver"></small></div>
+    <div id="pill" class="pill">Apagada</div>
+  </header>
+
+  <main>
+    <!-- CÁMARA -->
+    <section id="pCam" class="pantalla">
+      <div id="visor">
+        <video id="video" playsinline muted></video>
+        <canvas id="capa"></canvas>
+        <div class="flot">
+          <button id="bPausa" class="mini" hidden>Pausar</button>
+          <button id="bLuz" class="mini" hidden>Linterna</button>
+        </div>
+        <button id="aviso" hidden></button>
+      </div>
+      <p id="estado">Encendé la cámara para empezar.</p>
+      <div class="botonera">
+        <button id="bCam" class="grande">Encender cámara</button>
+        <button id="bFoto" class="obturador" hidden aria-label="Foto manual"></button>
+        <button id="bApagar" class="sec" hidden>Apagar</button>
+      </div>
+      <p class="nota" id="notaFoto" hidden>El botón redondo saca una foto manual, sin marca.</p>
+    </section>
+
+    <!-- FOTOS -->
+    <section id="pFotos" class="pantalla" hidden>
+      <input type="search" id="buscar" placeholder="Buscar por título, objetivo o etiqueta">
+      <div class="chips">
+        <button id="chFav" class="chip">Solo favoritas</button>
+        <select id="orden" class="chip">
+          <option value="recientes">Más recientes</option>
+          <option value="antiguas">Más antiguas</option>
+          <option value="favoritas">Favoritas primero</option>
+        </select>
+      </div>
+      <div id="grilla"></div>
+      <p id="vacio" class="nota" hidden>No hay fotos para mostrar.</p>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="pAjustes" class="pantalla" hidden>
+      <div class="tarjeta">
+        <h2>Detección</h2>
+        <label>Sensibilidad <b id="sensVal"></b><input type="range" id="sens" min="1" max="10" step="1"></label>
+        <label class="fila-chk"><input type="checkbox" id="debug"> Modo prueba (muestra lo que detecta)</label>
+        <p class="nota">Verde = candidato. Naranja = objeto fijo ignorado.</p>
+      </div>
+      <div class="tarjeta">
+        <h2>Cámara</h2>
+        <label>Lente <select id="selCam"><option value="">Automática (evita gran angular)</option></select></label>
+        <label id="cajaZoom" hidden>Zoom <b id="zoomVal"></b><input type="range" id="zoom" step="0.1"></label>
+        <label class="fila-chk"><input type="checkbox" id="expo"> Reducir exposición (si el celular lo permite)</label>
+      </div>
+      <div class="tarjeta">
+        <h2>Marca en la foto</h2>
+        <label>Estilo
+          <select id="estilo">
+            <option value="mira">Mira (anillo con ticks)</option>
+            <option value="anillo">Anillo</option>
+            <option value="esquinas">Esquinas</option>
+          </select>
+        </label>
+        <label>Color
+          <select id="color">
+            <option value="#00e5ff">Cian</option>
+            <option value="#ffd60a">Amarillo</option>
+            <option value="#ff3df2">Magenta</option>
+            <option value="#7dff3a">Lima</option>
+          </select>
+        </label>
+        <label class="fila-chk"><input type="checkbox" id="sello"> Sello de fecha y hora en la imagen</label>
+        <label class="fila-chk"><input type="checkbox" id="sonido"> Sonido al capturar</label>
+        <canvas id="muestra" width="160" height="100"></canvas>
+      </div>
+      <div class="tarjeta">
+        <h2>Apariencia</h2>
+        <label class="fila-chk"><input type="checkbox" id="oscuro"> Tema oscuro</label>
+      </div>
+      <div class="tarjeta">
+        <h2>Resumen</h2>
+        <div id="stats" class="stats"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Respaldo</h2>
+        <p class="nota">El respaldo incluye las imágenes y toda la información.</p>
+        <div class="botonera">
+          <button id="bExpTodo" class="sec">Exportar respaldo</button>
+          <button id="bImp" class="sec">Importar respaldo</button>
+          <input type="file" id="archImp" accept="application/json" hidden>
+        </div>
+        <button id="bBorrarTodo" class="peligro">Borrar todas las fotos</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-p="pCam" class="on"><i>●</i>Cámara</button>
+    <button data-p="pFotos"><i>▦</i>Fotos <span id="cuenta"></span></button>
+    <button data-p="pAjustes"><i>⚙</i>Ajustes</button>
+  </nav>
+</div>
+
+<dialog id="hoja">
+  <img id="hImg" alt="Foto capturada">
+  <p id="hFecha" class="nota"></p>
+  <label>Título <input id="hTitulo" maxlength="120"></label>
+  <label>Notas <textarea id="hNotas" rows="3"></textarea></label>
+  <label>Objetivo señalado <input id="hObjetivo" maxlength="120"></label>
+  <label>Etiquetas (separadas por coma) <input id="hTags"></label>
+  <div class="botonera">
+    <button id="hFav" class="sec">☆ Favorita</button>
+    <button id="hGuardar" class="grande">Guardar</button>
+  </div>
+  <div class="botonera">
+    <button id="hBajar" class="sec">Descargar</button>
+    <button id="hEnviar" class="sec">Compartir</button>
+    <button id="hBorrar" class="peligro">Eliminar</button>
+    <button id="hCerrar" class="sec">Cerrar</button>
+  </div>
+</dialog>
+
+<script src="parametros.js"></script>
+<script src="motor.js"></script>
+<script src="principal.js"></script>
+</body>
+</html>
